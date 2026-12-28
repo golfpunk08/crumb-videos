@@ -1,5 +1,5 @@
 # One time, on the PC: python yt_login.py <client_secret.json>   Google sign-in in the browser, then the keys go straight into the GitHub secrets (nothing is printed or saved).
-import base64, hashlib, http.server, json, secrets, subprocess, sys, urllib.parse, urllib.request, webbrowser
+import base64, hashlib, http.server, json, os, secrets, subprocess, sys, urllib.parse, urllib.request, webbrowser
 REPO = 'golfpunk08/crumb-videos'; c = json.load(open(sys.argv[1]))['installed']; got = {}; state = secrets.token_urlsafe(16); ver = secrets.token_urlsafe(48)
 
 class H(http.server.BaseHTTPRequestHandler):
@@ -21,3 +21,5 @@ name = ch[0]['snippet']['title']; print('Channel:', name)
 if 'crumb' not in name.lower(): sys.exit('That is not Crumb. Run it again and choose the channel Dont Eat Crumb.')
 for k, v in (('YT_CLIENT_ID', c['client_id']), ('YT_CLIENT_SECRET', c['client_secret']), ('YT_REFRESH', t['refresh_token'])): subprocess.run(['gh', 'secret', 'set', k, '-R', REPO], input=v.encode(), check=True)
 print('All set.')
+if sys.argv[2:] == ['now']:   # also upload what is due from this PC, without GitHub Actions
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'yt.py')], check=True, env={**os.environ, 'YT_CLIENT_ID': c['client_id'], 'YT_CLIENT_SECRET': c['client_secret'], 'YT_REFRESH': t['refresh_token']})
